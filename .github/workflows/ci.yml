@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test (Java 21, MySQL 8)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      FP_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/fp_test
+      FP_TEST_DB_USER: fp
+      FP_TEST_DB_PASSWORD: fp-test-only
+      FP_TEST_REQUIRE_DB: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Start MySQL and create a test database
+        run: |
+          sudo systemctl start mysql.service
+          mysql -uroot -proot <<'SQL'
+          CREATE DATABASE fp_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+          CREATE USER 'fp'@'127.0.0.1' IDENTIFIED BY 'fp-test-only';
+          CREATE USER 'fp'@'localhost' IDENTIFIED BY 'fp-test-only';
+          GRANT ALL ON fp_test.* TO 'fp'@'127.0.0.1';
+          GRANT ALL ON fp_test.* TO 'fp'@'localhost';
+          SQL
+
+      - name: Build and run the tests
+        run: mvn -B -ntp verify
+
+      - name: Keep the test reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: surefire-reports
+          path: target/surefire-reports
+          retention-days: 7

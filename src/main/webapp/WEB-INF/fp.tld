@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<taglib xmlns="https://jakarta.ee/xml/ns/jakartaee"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-jsptaglibrary_3_0.xsd"
+        version="3.0">
+  <tlib-version>1.0</tlib-version>
+  <short-name>fp</short-name>
+  <uri>urn:faculty-portal</uri>
+  <function>
+    <name>date</name>
+    <function-class>facultyportal.web.Format</function-class>
+    <function-signature>java.lang.String date(java.time.LocalDate)</function-signature>
+  </function>
+  <function>
+    <name>days</name>
+    <function-class>facultyportal.web.Format</function-class>
+    <function-signature>java.lang.String days(java.lang.Number)</function-signature>
+  </function>
+  <function>
+    <name>dayCount</name>
+    <function-class>facultyportal.web.Format</function-class>
+    <function-signature>java.lang.String dayCount(java.lang.Number)</function-signature>
+  </function>
+</taglib>
